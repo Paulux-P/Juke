@@ -1,7 +1,7 @@
 services:
   juke:
     # Remplace TON_PSEUDO par ton pseudo GitHub, en minuscules.
-    image: ghcr.io/TON_PSEUDO/juke:latest
+    image: ghcr.io/paulux-p/juke:latest
     container_name: juke
     restart: unless-stopped
     ports:
