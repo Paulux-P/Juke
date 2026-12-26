@@ -12,7 +12,7 @@ from pathlib import Path
 
 import audio
 
-WORK_DIR = Path(os.getenv("WORK_DIR", "/tmp/pochette"))
+WORK_DIR = Path(os.getenv("WORK_DIR", "/tmp/juke"))
 CONCURRENCY = max(1, int(os.getenv("CONCURRENCY", "3")))
 TTL = int(os.getenv("FILE_TTL_MINUTES", "120")) * 60
 # YouTube limite les visiteurs sans compte à environ 300 vidéos par heure.

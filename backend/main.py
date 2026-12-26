@@ -29,7 +29,7 @@ async def lifespan(_: FastAPI):
         job.cancel.set()
 
 
-app = FastAPI(title="Pochette", lifespan=lifespan)
+app = FastAPI(title="Juke", lifespan=lifespan)
 
 
 class NewJob(BaseModel):
