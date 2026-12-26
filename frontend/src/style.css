@@ -1,0 +1,468 @@
+:root {
+  --ground: #b9d0e8;
+  --ground-deep: #a3bfdc;
+  --paper: #ffffff;
+  --ink: #14213d;
+  --muted: #3f4f70;
+  --blue: #2b50dc;
+  --blue-deep: #1d3cb4;
+  --label: #ffd23f;
+  --bad: #9c1c1c;
+  --lift: 0 1px 2px rgb(20 33 61 / 0.12), 0 14px 34px -12px rgb(20 33 61 / 0.38);
+  --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  color: var(--ink);
+  background: var(--ground);
+  font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+/* Page : le champ est au centre, puis remonte dès qu'il y a un résultat */
+
+main {
+  max-width: 62rem;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: calc(45svh - 2.5rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+  overflow-x: clip;
+  transition: padding-top 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+main:has(section) {
+  padding-top: clamp(1.25rem, 6svh, 3.5rem);
+}
+
+form {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+/* Masqué à l'écran, mais toujours lu par les lecteurs d'écran */
+label[for="url"],
+.formats legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Champ et bouton : un seul bloc, un seul contour de focus */
+
+.field {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.45rem;
+  border-radius: 1.35rem;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  transition: box-shadow 0.2s;
+}
+
+.field:has(input:focus) {
+  box-shadow: 0 0 0 3px var(--blue), var(--lift);
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.85rem 0.5rem 0.85rem 1.1rem;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.field input::placeholder {
+  color: #5c6883;
+}
+
+/* Choix du format */
+
+.formats {
+  display: flex;
+  width: fit-content;
+  gap: 0.25rem;
+  margin: 0.9rem auto 0;
+  padding: 0.3rem;
+  border: 0;
+  border-radius: 1.05rem;
+  background: rgb(255 255 255 / 0.4);
+}
+
+.formats label {
+  position: relative;
+  padding: 0.5rem 1rem;
+  border-radius: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.formats b {
+  font-weight: 700;
+}
+
+.formats input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.formats label:hover {
+  color: var(--ink);
+}
+
+.formats label:has(:checked) {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(20 33 61 / 0.2);
+}
+
+.formats label:has(:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.formats:disabled label {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* Boutons */
+
+.primary,
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.4rem;
+  border: 0;
+  border-radius: 0.95rem;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, scale 0.35s var(--spring);
+}
+
+.primary {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--blue-deep);
+  box-shadow: 0 8px 18px -6px rgb(29 60 180 / 0.65);
+}
+
+.primary:active:not(:disabled),
+.quiet:active {
+  scale: 0.94;
+  transition-duration: 0.2s, 0.2s, 0.2s, 0.08s;
+}
+
+.primary:disabled {
+  background: #e4ebf4;
+  color: #5c6883;
+  cursor: default;
+}
+
+.quiet {
+  background: rgb(255 255 255 / 0.45);
+  color: inherit;
+}
+
+.quiet:hover {
+  background: var(--paper);
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.field input:focus-visible {
+  outline: 0;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+.choice p {
+  flex-basis: 100%;
+  padding-left: 0.25rem;
+}
+
+.message {
+  margin-top: 0.85rem;
+  padding-left: 0.25rem;
+  color: var(--bad);
+  font-weight: 600;
+}
+
+/* Résultat, base commune */
+
+section {
+  margin-top: clamp(2rem, 7svh, 4.5rem);
+}
+
+section header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+section header > div {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.status {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.status.bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.note {
+  max-width: 60ch;
+  margin-top: 0.5rem;
+}
+
+.cover {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: var(--ground-deep);
+}
+
+.cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  color: transparent;
+  transition: clip-path 0.6s ease-out;
+}
+
+/* Une musique : le vinyle tourne pendant le téléchargement, puis sort de sa pochette */
+
+section:has(.single) {
+  --size: 19rem;
+  --out: 46%;
+  display: grid;
+  grid-template-columns: calc(var(--size) * 1.46) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+
+section:has(.single) header {
+  grid-area: 1 / 2;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.75rem;
+  margin: 0;
+}
+
+section:has(.single) header > div {
+  flex: none;
+  width: 100%;
+}
+
+section:has(.single) h1 {
+  display: -webkit-box;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.single {
+  position: relative;
+  grid-area: 1 / 1;
+  width: var(--size);
+}
+
+.single .cover {
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 4px rgb(20 33 61 / 0.2), 0 26px 50px -18px rgb(20 33 61 / 0.6);
+}
+
+/* Le disque : trou, étiquette jaune, reflets, sillons */
+.single::before {
+  content: "";
+  position: absolute;
+  inset: 2.5%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--ground) 0 2.2%, transparent 2.6%),
+    radial-gradient(circle at 50% 41%, var(--ink) 0 1.6%, transparent 2%),
+    radial-gradient(circle, var(--label) 0 23%, #0d1730 23.5% 25%, transparent 25.5%),
+    conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.2) 13%, transparent 19% 58%, rgb(255 255 255 / 0.2) 63%, transparent 69%),
+    repeating-radial-gradient(circle, #14213d 0 2px, #223258 3px 4px);
+  box-shadow: 0 16px 34px -14px rgb(20 33 61 / 0.7);
+  translate: 0;
+  transition: translate 1s var(--spring);
+  animation: spin 2.4s linear infinite paused;
+}
+
+.single:has(.downloading)::before {
+  translate: 22%;
+  animation-play-state: running;
+}
+
+.single:has(.done)::before {
+  translate: var(--out);
+}
+
+.single:has(.done):hover::before {
+  animation-play-state: running;
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Une playlist : le mur de pochettes */
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.6rem;
+}
+
+.wall .cover {
+  transition: scale 0.35s var(--spring), box-shadow 0.25s;
+}
+
+.wall .cover.done {
+  box-shadow: 0 6px 14px -6px rgb(20 33 61 / 0.5);
+}
+
+.wall .cover.done:hover {
+  z-index: 1;
+  scale: 1.12;
+}
+
+.wall .cover.downloading {
+  box-shadow: 0 0 0 3px var(--label);
+}
+
+.wall .cover.failed {
+  background: linear-gradient(to top right, transparent 48.5%, var(--bad) 48.5% 51.5%, transparent 51.5%), var(--ground-deep);
+}
+
+.failed:not(.cover) {
+  margin-bottom: 1.5rem;
+  padding: 1.1rem 1.35rem;
+  border-radius: 1.1rem;
+  background: rgb(255 255 255 / 0.6);
+}
+
+.failed h2 {
+  margin-bottom: 0.4rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.failed ul {
+  max-height: 15rem;
+  overflow-y: auto;
+}
+
+.failed li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  justify-content: space-between;
+  padding: 0.3rem 0;
+}
+
+.failed a {
+  color: var(--blue-deep);
+  overflow-wrap: anywhere;
+}
+
+/* Mobile */
+
+@media (max-width: 52rem) {
+  section:has(.single) {
+    --size: min(62vw, 19rem);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  section:has(.single) header {
+    grid-area: 2 / 1;
+  }
+}
+
+@media (max-width: 34rem) {
+  .field .primary {
+    padding-inline: 1.05rem;
+  }
+
+  section:has(.single) header .primary {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
