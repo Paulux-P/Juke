@@ -1,13 +1,13 @@
 # Pochette
 
-Télécharge une musique ou une playlist YouTube en M4A, avec le titre, la chaîne et une cover carrée.
+Télécharge une musique ou une playlist YouTube en M4A ou wav, avec le titre, la chaîne et une cover carrée.
 
 ## Déployer avec Portainer
 
-1. Crée un repo GitHub nommé `pochette`, puis pousse ces fichiers sur la branche `main`.
+1. Crée un repo GitHub nommé `Juke`, puis pousse ces fichiers sur la branche `main`.
 2. Onglet **Actions** du repo : attends la fin du workflow « Image Docker ».
 3. Rends l'image accessible à ton serveur, au choix :
-   - sur GitHub, ouvre le package `pochette` depuis ton profil, puis **Package settings > Change visibility > Public** ;
+   - sur GitHub, ouvre le package `Juke` depuis ton profil, puis **Package settings > Change visibility > Public** ;
    - ou garde-la privée et ajoute `ghcr.io` dans **Registries** sur Portainer, avec un token GitHub `read:packages`.
 4. Dans Portainer, **Stacks > Add stack > Web editor** : colle `docker-compose.yml`, remplace `TON_PSEUDO`, puis déploie.
 5. Ouvre `http://IP_DU_SERVEUR:8095`.
