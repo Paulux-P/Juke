@@ -1,8 +1,8 @@
 services:
-  pochette:
+  juke:
     # Remplace TON_PSEUDO par ton pseudo GitHub, en minuscules.
-    image: ghcr.io/TON_PSEUDO/pochette:latest
-    container_name: pochette
+    image: ghcr.io/TON_PSEUDO/juke:latest
+    container_name: juke
     restart: unless-stopped
     ports:
       - "8095:8000" # change 8095 si ce port est déjà pris
