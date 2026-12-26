@@ -1,4 +1,4 @@
-# Pochette
+# Juke
 
 Télécharge une musique ou une playlist YouTube en M4A ou wav, avec le titre, la chaîne et une cover carrée.
 
