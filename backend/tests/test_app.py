@@ -80,19 +80,29 @@ def client(media, tmp_path, monkeypatch):
     monkeypatch.setattr(yt_dlp, "YoutubeDL", FakeYDL)
     monkeypatch.setattr(jobs, "WORK_DIR", tmp_path / "work")
     jobs.jobs.clear()
+    jobs._recent.clear()
     with TestClient(main.app) as c:
         yield c
 
 
-def run(client, **body):
-    r = client.post("/api/jobs", json=body)
-    assert r.status_code == 201, r.text
+def wait(client, job_id):
     for _ in range(300):
-        job = client.get(f"/api/jobs/{r.json()['id']}").json()
+        job = client.get(f"/api/jobs/{job_id}").json()
         if job["status"] not in jobs.ACTIVE:
             return job
         time.sleep(0.05)
     raise AssertionError(job)
+
+
+def run(client, first=1, last=None, **body):
+    r = client.post("/api/jobs", json=body)
+    assert r.status_code == 201, r.text
+    job = wait(client, r.json()["id"])
+    if job["status"] == "ready":
+        r = client.post(f"/api/jobs/{job['id']}/start", json={"first": first, "last": last or job["total"], "format": job["format"]})
+        assert r.status_code == 200, r.text
+        job = wait(client, job["id"])
+    return job
 
 
 def check_m4a(path, title):
@@ -181,16 +191,70 @@ def test_errors(client):
         assert client.post("/api/jobs", json={"url": bad}).status_code == 422, bad
 
 
-def test_cancel_and_slow(client, monkeypatch):
-    monkeypatch.setattr(jobs, "SLOW_ABOVE", 2)
+PLAYLIST = "https://youtube.com/playlist?list=PLxyz"
+
+
+def ready(client):
+    job = wait(client, client.post("/api/jobs", json={"url": PLAYLIST}).json()["id"])
+    assert job["status"] == "ready" and job["total"] == 5
+    return job, f"/api/jobs/{job['id']}"
+
+
+def test_range(client):
+    job = run(client, url=PLAYLIST, first=2, last=3)
+    assert job["status"] == "done"
+    assert [t["id"] for t in job["tracks"]] == [V + "2", V + "3"]
+    assert (job["first"], job["last"], job["total"]) == (2, 3, 5)
+    assert job["filename"] == "Ma playlist (2-3).zip"
+
+
+def test_format_changed_before_start(client):
+    job, url = ready(client)
+    client.post(url + "/start", json={"first": 1, "last": 1, "format": "wav"})
+    wait(client, job["id"])
+    z = zipfile.ZipFile(io.BytesIO(client.get(url + "/file").content))
+    assert z.namelist() == ["Été nuit l'aube.wav"]
+
+
+def test_bad_ranges(client):
+    job, url = ready(client)
+    for first, last in [(0, 3), (3, 2), (1, 6), (-1, -1)]:
+        assert client.post(url + "/start", json={"first": first, "last": last}).status_code == 422
+    assert client.post(url + "/start", json={"first": 1, "last": 1}).status_code == 200
+    assert client.post(url + "/start", json={"first": 1, "last": 1}).status_code == 409
+
+
+def test_cancel_before_start(client):
+    job, url = ready(client)
+    client.delete(url)
+    assert client.get(url).json()["status"] == "cancelled"
+    assert client.post(url + "/start", json={"first": 1, "last": 1}).status_code == 409
+
+
+def test_slow_counts_previous_batches(client, monkeypatch):
+    monkeypatch.setattr(jobs, "SLOW_ABOVE", 4)
     monkeypatch.setattr(jobs, "SLOW_INTERVAL", 60)
-    j = client.post("/api/jobs", json={"url": "https://youtube.com/playlist?list=PLxyz"}).json()
-    time.sleep(1)
-    assert client.get(f"/api/jobs/{j['id']}").json()["slow_minutes"] == 5
-    client.delete(f"/api/jobs/{j['id']}")
-    time.sleep(1)
-    assert client.get(f"/api/jobs/{j['id']}").json()["status"] == "cancelled"
-    assert not (jobs.WORK_DIR / j["id"]).exists()
+    first = run(client, url=PLAYLIST, first=1, last=3)
+    assert first["status"] == "done" and first["slow_minutes"] is None
+    job, url = ready(client)
+    assert job["fast_left"] == 1
+    # Trois musiques déjà prises dans l'heure : le lot suivant est ralenti et annulable aussitôt.
+    monkeypatch.setattr(jobs, "CONCURRENCY", 1)
+    assert client.post(url + "/start", json={"first": 1, "last": 3}).json()["slow_minutes"] == 3
+    time.sleep(1.5)
+    assert client.get(url).json()["status"] == "downloading"
+    client.delete(url)
+    assert wait(client, job["id"])["status"] == "cancelled"
+    assert not (jobs.WORK_DIR / job["id"]).exists()
+
+
+def test_hourly_window(client, monkeypatch):
+    now = time.time()
+    jobs._recent.extend([now - 4000, now - 3500, now - 10])
+    assert jobs.recent_downloads() == 2
+    monkeypatch.setattr(jobs, "HOURLY_LIMIT", 3)
+    monkeypatch.setattr(jobs, "SLOW_INTERVAL", 1)
+    assert jobs._estimate(2) == 2  # il faut attendre que la plus ancienne sorte de l'heure (100 s)
 
 
 def test_purge(client):

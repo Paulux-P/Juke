@@ -12,12 +12,18 @@ export type Job = {
   id: string;
   kind: "track" | "playlist";
   format: Format;
-  status: "resolving" | "downloading" | "done" | "error" | "cancelled";
+  source_id: string;
+  status: "resolving" | "ready" | "downloading" | "done" | "error" | "cancelled";
   title: string;
   error: string | null;
   filename: string;
   size: number | null;
+  total: number;
+  first: number;
+  last: number;
   slow_minutes: number | null;
+  slow_interval: number;
+  fast_left: number | null;
   tracks: Track[];
 };
 
@@ -50,6 +56,15 @@ export const createJob = async (url: string, format: Format, scope?: Scope): Pro
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url, format, scope }),
+    })
+  ).json();
+
+export const startJob = async (id: string, first: number, last: number, format: Format): Promise<Job> =>
+  (
+    await call(`/api/jobs/${id}/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ first, last, format }),
     })
   ).json();
 

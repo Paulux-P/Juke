@@ -38,6 +38,12 @@ class NewJob(BaseModel):
     format: Literal["m4a", "wav"] = "m4a"
 
 
+class Range(BaseModel):
+    first: int
+    last: int
+    format: Literal["m4a", "wav"] = "m4a"
+
+
 def _get(job_id: str) -> jobs.Job:
     job = jobs.jobs.get(job_id)
     if not job:
@@ -69,9 +75,21 @@ def read(job_id: str):
     return _get(job_id).view()
 
 
+@app.post("/api/jobs/{job_id}/start")
+def start(job_id: str, body: Range):
+    job = _get(job_id)
+    try:
+        jobs.start_range(job, body.first, body.last, body.format)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc))
+    return job.view()
+
+
 @app.delete("/api/jobs/{job_id}", status_code=204)
 def cancel(job_id: str):
-    _get(job_id).cancel.set()
+    jobs.cancel(_get(job_id))
 
 
 @app.get("/api/jobs/{job_id}/file")
